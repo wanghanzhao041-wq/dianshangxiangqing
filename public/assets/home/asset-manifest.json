@@ -1,0 +1,110 @@
+{
+  "source": "a_clean_high_end_ui_dashboard_web_landing_page_mo.png",
+  "note": "这些图片从确认的首屏设计图中裁切出来，供 Codex 放入 public/assets/home/ 使用。",
+  "recommended_target_dir": "public/assets/home/",
+  "files": {
+    "hero-complete-right.png": {
+      "crop_box": [
+        760,
+        83,
+        1498,
+        520
+      ],
+      "suggested_usage": "最快复刻首屏右侧视觉，作为 hero 右侧整图使用"
+    },
+    "hero-sculpture-main.png": {
+      "crop_box": [
+        900,
+        80,
+        1215,
+        520
+      ],
+      "suggested_usage": "只需要雕塑主体时使用"
+    },
+    "hero-card-home.png": {
+      "crop_box": [
+        780,
+        280,
+        930,
+        455
+      ],
+      "suggested_usage": "Hero 浮层卡片：家居产品/电商主图"
+    },
+    "hero-card-sculpture.png": {
+      "crop_box": [
+        1230,
+        125,
+        1408,
+        315
+      ],
+      "suggested_usage": "Hero 浮层卡片：雕塑摆件/场景效果图"
+    },
+    "hero-card-engineering.png": {
+      "crop_box": [
+        1230,
+        330,
+        1408,
+        475
+      ],
+      "suggested_usage": "Hero 浮层卡片：工程展示/现场P图"
+    },
+    "template-01-sculpture.png": {
+      "crop_box": [
+        60,
+        715,
+        200,
+        875
+      ],
+      "suggested_usage": "精选模板缩略图：雕塑艺术"
+    },
+    "template-02-gallery.png": {
+      "crop_box": [
+        210,
+        715,
+        345,
+        875
+      ],
+      "suggested_usage": "精选模板缩略图：展厅展示"
+    },
+    "template-03-home.png": {
+      "crop_box": [
+        350,
+        715,
+        495,
+        875
+      ],
+      "suggested_usage": "精选模板缩略图：家居生活"
+    },
+    "template-04-engineering.png": {
+      "crop_box": [
+        500,
+        715,
+        640,
+        875
+      ],
+      "suggested_usage": "精选模板缩略图：工程展示"
+    },
+    "template-05-beauty.png": {
+      "crop_box": [
+        645,
+        715,
+        780,
+        875
+      ],
+      "suggested_usage": "精选模板缩略图：美妆个护"
+    },
+    "template-06-digital.png": {
+      "crop_box": [
+        790,
+        715,
+        925,
+        875
+      ],
+      "suggested_usage": "精选模板缩略图：数码产品"
+    },
+    "home-reference-full.png": {
+      "crop_box": null,
+      "suggested_usage": "完整参考图，给 Codex 对照布局、颜色、间距"
+    }
+  }
+}

@@ -128,12 +128,12 @@ const moduleCards: Array<{ id: ActiveView; title: string; desc: string; asset?: 
 ]
 
 const homeTemplates = [
-  { title: '雕塑艺术', image: '/assets/home/template-sculpture.svg' },
-  { title: '展厅展示', image: '/assets/home/template-gallery.svg' },
-  { title: '家居生活', image: '/assets/home/template-home.svg' },
-  { title: '工程展示', image: '/assets/home/template-project.svg' },
-  { title: '美妆个护', image: '/assets/home/template-beauty.svg' },
-  { title: '数码产品', image: '/assets/home/template-digital.svg' },
+  { title: '雕塑艺术', image: '/assets/home/template-01-sculpture.png' },
+  { title: '展厅展示', image: '/assets/home/template-02-gallery.png' },
+  { title: '家居生活', image: '/assets/home/template-03-home.png' },
+  { title: '工程展示', image: '/assets/home/template-04-engineering.png' },
+  { title: '美妆个护', image: '/assets/home/template-05-beauty.png' },
+  { title: '数码产品', image: '/assets/home/template-06-digital.png' },
 ]
 
 const navItems: Array<{ id: ActiveView; label: string }> = [
@@ -1479,29 +1479,8 @@ function HomeDashboard({ onOpen }: { onOpen: (view: ActiveView, asset?: AssetTyp
           </div>
         </div>
         <div className="home-hero-visual" aria-hidden="true">
-          <img className="home-hero-art" src="/assets/home/hero-sculpture.svg" alt="" />
-          <div className="home-floating-card home-floating-card-left">
-            <strong>家居产品</strong>
-            <span>电商主图</span>
-            <img src="/assets/home/template-home.svg" alt="" />
-          </div>
-          <div className="home-floating-stack">
-            <div>
-              <strong>雕塑摆件</strong>
-              <span>场景效果图</span>
-              <img src="/assets/home/template-sculpture.svg" alt="" />
-            </div>
-            <div>
-              <strong>工程展示</strong>
-              <span>现场P图</span>
-              <img src="/assets/home/template-project.svg" alt="" />
-            </div>
-          </div>
+          <img className="home-hero-art" src="/assets/home/hero-complete-right.png" alt="" />
           <div className="home-zoom-mark"><ScanSearch size={24} /></div>
-          <div className="home-vertical-ribbon">
-            <span>让产品被看见</span>
-            <span>让价值被感知</span>
-          </div>
         </div>
       </div>
 
