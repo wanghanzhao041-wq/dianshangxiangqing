@@ -121,10 +121,19 @@ const assetTypes: Array<{ id: AssetType; label: string; size: string }> = [
 ]
 
 const moduleCards: Array<{ id: ActiveView; title: string; desc: string; asset?: AssetType; meta: string }> = [
-  { id: 'detail', title: '详情长图', desc: '适合淘宝、天猫详情页，先选首屏，再生成完整 8 页套图。', asset: 'detail', meta: '8页套图 / ZIP下载' },
-  { id: 'marketing', title: '营销图片', desc: '生成宣传海报、电商主图、小红书/抖音封面，多版候选更好挑。', asset: 'poster', meta: '海报 / 主图 / 社媒图' },
-  { id: 'render', title: '效果图', desc: '把产品放进酒店、展厅、庭院、商业空间，做客户提案视觉。', asset: 'render', meta: '1600x1200 / 1920x1080' },
-  { id: 'placement', title: '现场P图', desc: '上传现场照片和产品图，生成工程落地前的现场植入效果。', asset: 'placement', meta: '双图上传 / 场景融合' },
+  { id: 'detail', title: '详情长图', desc: '适配各大平台要求，自动拼接模块，一键生成完整长图。', asset: 'detail', meta: '多尺寸 / ZIP 下载' },
+  { id: 'marketing', title: '营销图片', desc: '主图、海报、封面图批量生成，提升点击与转化。', asset: 'poster', meta: '海报 / 主图 / 封面图' },
+  { id: 'render', title: '效果图', desc: '产品级光影渲染，适用于展示、商业空间与方案展示。', asset: 'render', meta: '1600x1200 / 1920x1080' },
+  { id: 'placement', title: '现场P图', desc: '上传现场照片与产品图，真实融合生成落地效果。', asset: 'placement', meta: '双图融合 / 场景替换' },
+]
+
+const homeTemplates = [
+  { title: '雕塑艺术', image: '/assets/home/template-sculpture.svg' },
+  { title: '展厅展示', image: '/assets/home/template-gallery.svg' },
+  { title: '家居生活', image: '/assets/home/template-home.svg' },
+  { title: '工程展示', image: '/assets/home/template-project.svg' },
+  { title: '美妆个护', image: '/assets/home/template-beauty.svg' },
+  { title: '数码产品', image: '/assets/home/template-digital.svg' },
 ]
 
 const navItems: Array<{ id: ActiveView; label: string }> = [
@@ -252,7 +261,6 @@ const rechargePlans = [
   { label: '商用包', amount: 300, bonus: 60 },
 ]
 
-const sampleImages = [{ title: '便携榨汁杯海报', style: '高级简约', url: '/samples/portable-blender-poster.png' }]
 const storageKeys = {
   balance: 'ecom-studio-balance',
   history: 'ecom-studio-history',
@@ -310,7 +318,6 @@ function App() {
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
   const [balance, setBalance] = useState(() => currentUser?.balance ?? readStoredNumber(storageKeys.balance, 30))
   const [history, setHistory] = useState<GenerationHistory[]>(() => currentUser?.history ?? readStoredHistory())
-  const [selectedSample, setSelectedSample] = useState(sampleImages[0])
   const exportRef = useRef<HTMLDivElement>(null)
 
   const selectedAsset = assetTypes.find((item) => item.id === assetType)!
@@ -800,7 +807,7 @@ function App() {
       </header>
 
       {activeView === 'home' ? (
-        <HomeDashboard onOpen={openModule} selectedSample={selectedSample} setSelectedSample={setSelectedSample} />
+        <HomeDashboard onOpen={openModule} />
       ) : activeView === 'works' ? (
         <WorksCenter history={history} onOpen={openModule} />
       ) : activeView === 'billing' ? (
@@ -1456,49 +1463,90 @@ function ExportPanel({ downloadArtwork, outputCount, selectedPlatform }: { downl
   )
 }
 
-function HomeDashboard({ onOpen, selectedSample, setSelectedSample }: { onOpen: (view: ActiveView, asset?: AssetType) => void; selectedSample: { title: string; style: string; url: string }; setSelectedSample: (sample: { title: string; style: string; url: string }) => void }) {
+function HomeDashboard({ onOpen }: { onOpen: (view: ActiveView, asset?: AssetType) => void }) {
   return (
-    <section className="dashboard-page">
-      <div className="dashboard-hero">
-        <p className="eyebrow">正式工作台</p>
-        <h2>选择一个生成模块，按平台尺寸直接产出可上传素材</h2>
-        <p>把详情长图、营销图片、效果图和现场P图拆成独立流程，新用户先选用途，再上传商品图，减少试错和误操作。</p>
+    <section className="home-page">
+      <div className="home-hero">
+        <div className="home-hero-copy">
+          <p className="eyebrow">AI 驱动 · 专业级电商视觉生产平台</p>
+          <h2>按平台尺寸生成可直接上传的<span>高品质</span>电商素材</h2>
+          <p>长图、主图、效果图、场景图一键生成，省时省力，成图即用。</p>
+          <div className="home-proof-row">
+            <span><BadgeCheck size={18} /> 尺寸精准匹配</span>
+            <span><Sparkles size={18} /> 场景级效果图</span>
+            <span><ScanSearch size={18} /> AI 智能生成</span>
+            <span><ShieldCheck size={18} /> 商用放心使用</span>
+          </div>
+        </div>
+        <div className="home-hero-visual" aria-hidden="true">
+          <img className="home-hero-art" src="/assets/home/hero-sculpture.svg" alt="" />
+          <div className="home-floating-card home-floating-card-left">
+            <strong>家居产品</strong>
+            <span>电商主图</span>
+            <img src="/assets/home/template-home.svg" alt="" />
+          </div>
+          <div className="home-floating-stack">
+            <div>
+              <strong>雕塑摆件</strong>
+              <span>场景效果图</span>
+              <img src="/assets/home/template-sculpture.svg" alt="" />
+            </div>
+            <div>
+              <strong>工程展示</strong>
+              <span>现场P图</span>
+              <img src="/assets/home/template-project.svg" alt="" />
+            </div>
+          </div>
+          <div className="home-zoom-mark"><ScanSearch size={24} /></div>
+          <div className="home-vertical-ribbon">
+            <span>让产品被看见</span>
+            <span>让价值被感知</span>
+          </div>
+        </div>
       </div>
-      <div className="module-card-grid">
+
+      <div className="home-module-grid">
         {moduleCards.map((card) => (
-          <button className="module-card" key={card.id} onClick={() => onOpen(card.id, card.asset)} type="button">
+          <button className="home-module-card" key={card.id} onClick={() => onOpen(card.id, card.asset)} type="button">
             <span>{card.meta}</span>
             <strong>{card.title}</strong>
             <p>{card.desc}</p>
+            <em>→</em>
           </button>
         ))}
       </div>
-      <div className="dashboard-grid">
-        <div className="trust-panel">
-          <p className="eyebrow">交付能力</p>
-          <h3>从商品图到平台成品图</h3>
-          <div className="trust-flow">
-            <span>材质锁定</span>
-            <span>提示词模板</span>
-            <span>多版候选</span>
-            <span>平台尺寸</span>
-            <span>质检报告</span>
+
+      <div className="home-bottom-grid">
+        <div className="home-template-panel">
+          <div className="home-panel-title">
+            <div>
+              <h3>精选模板推荐</h3>
+              <p>高端场景模板，开箱即用</p>
+            </div>
+            <button onClick={() => onOpen('detail', 'detail')} type="button">查看全部 →</button>
           </div>
-          <ul>
-            <li>详情图按行业生成结构，雕塑类包含车间、半成品、工艺、安装运输。</li>
-            <li>营销图、主图、社媒图按对应平台比例导出。</li>
-            <li>现场P图支持产品图和现场图双图上传，适合工程客户看落地效果。</li>
-          </ul>
+          <div className="home-template-list">
+            {homeTemplates.map((item) => (
+              <button key={item.title} onClick={() => onOpen('detail', 'detail')} type="button">
+                <img src={item.image} alt={item.title} />
+                <span>{item.title}</span>
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="sample-box dashboard-sample">
-          <div>
-            <p className="eyebrow">模板参考</p>
-            <strong>{selectedSample.title}</strong>
-            <span>{selectedSample.style}</span>
+        <div className="home-capability-panel">
+          <h3>平台能力</h3>
+          <div className="home-stats">
+            <span><strong>8,000+</strong><small>模板资源</small></span>
+            <span><strong>120万+</strong><small>生成作品</small></span>
+            <span><strong>99.2%</strong><small>生成成功率</small></span>
+            <span><strong>1分钟</strong><small>平均出图时间</small></span>
           </div>
-          <img src={selectedSample.url} alt={selectedSample.title} />
-          <div className="sample-list">
-            {sampleImages.map((sample) => <button className={selectedSample.url === sample.url ? 'active' : ''} key={sample.url} onClick={() => setSelectedSample(sample)} type="button">{sample.title}</button>)}
+          <div className="home-capability-tags">
+            <span><ImagePlus size={16} /> 多平台尺寸支持</span>
+            <span><Wand2 size={16} /> 批量生成</span>
+            <span><ShieldCheck size={16} /> 商用授权保障</span>
+            <span><BarChart3 size={16} /> 数据安全保护</span>
           </div>
         </div>
       </div>
