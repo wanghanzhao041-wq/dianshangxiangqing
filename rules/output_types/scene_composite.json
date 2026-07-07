@@ -1,0 +1,1 @@
+{"output_type_id":"scene_composite","name":"现场P图","purpose":"将产品融合进真实现场照片，验证落地效果。","recommended_page_count":[1],"required_inputs":["productName","productMaterial"],"recommended_inputs":["productSize","installMethod"],"default_quality":"medium","default_credit_cost":15.9,"risk_rules":["缺少现场照片禁止生成","产品图和现场光线差异大时融合风险更高"]}

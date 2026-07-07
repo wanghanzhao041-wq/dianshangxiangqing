@@ -1,0 +1,1 @@
+{"output_type_id":"render_image","name":"效果图","purpose":"用于产品落地场景、空间展示、客户提案和方案汇报。","recommended_page_count":[1],"required_inputs":["productName","productMaterial"],"recommended_inputs":["productSize","audience"],"default_quality":"medium","default_credit_cost":15.9,"risk_rules":["材质不明确时容易生成错误质感","尺寸不明确时空间比例可能不准确"]}

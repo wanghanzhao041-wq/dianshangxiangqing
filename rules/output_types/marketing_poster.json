@@ -1,0 +1,1 @@
+{"output_type_id":"marketing_poster","name":"营销图片","purpose":"用于活动海报、社媒封面、促销图和种草图。","recommended_page_count":[1],"required_inputs":["productName","sellingPoints"],"recommended_inputs":["audience","price"],"default_quality":"medium","default_credit_cost":6.9,"risk_rules":["文字过多会影响移动端阅读","促销利益点不清晰会降低转化"]}

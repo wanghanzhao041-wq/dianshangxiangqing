@@ -1,0 +1,1 @@
+{"platform_id":"videohao","platform_name":"视频号","supported_output_types":["marketing_poster","render_image"],"main_image_sizes":["1080x1920","1920x1080"],"detail_image_sizes":[],"recommended_aspect_ratios":["9:16","16:9"],"max_pages":1,"allowed_formats":["jpg","png"],"max_file_size_mb":5,"text_density_advice":"保持封面清晰，避免复杂小字。","risk_notes":["横竖版尺寸需提前确认","暗部过多会影响移动端识别"]}

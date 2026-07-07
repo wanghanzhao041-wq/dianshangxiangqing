@@ -1,0 +1,1 @@
+{"output_type_id":"main_image","name":"电商主图","purpose":"用于商品列表首图和店铺主图，突出主体和第一卖点。","recommended_page_count":[1],"required_inputs":["productName","sellingPoints"],"recommended_inputs":["productMaterial","price"],"default_quality":"medium","default_credit_cost":6.9,"risk_rules":["商品主体不完整会影响主图质量"]}

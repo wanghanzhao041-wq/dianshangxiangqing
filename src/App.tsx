@@ -18,10 +18,12 @@ import {
   Wand2,
 } from 'lucide-react'
 import './App.css'
+import { templateRecommendation } from './ruleEngine'
+import type { RecommendationReport } from './ruleEngine'
 
 type AssetType = 'detail' | 'poster' | 'main' | 'social' | 'render' | 'placement'
 type Tone = 'premium' | 'fresh' | 'tech' | 'promo' | 'warm' | 'guochao'
-type IndustryType = 'sculpture' | 'furniture' | 'electronics' | 'food' | 'beauty' | 'apparel' | 'general'
+type IndustryType = 'sculpture' | 'furniture' | 'electronics' | 'food' | 'beauty' | 'apparel' | 'tools' | 'daily_goods' | 'maternal' | 'car_products' | 'general'
 type ActiveView = 'home' | 'detail' | 'marketing' | 'render' | 'placement' | 'works' | 'billing'
 type DetailPackageType = 'basic8' | 'standard12' | 'premium16'
 type PageStatus = '未生成' | '排队中' | '生成中' | '质检中' | '通过' | '需检查' | '失败'
@@ -162,6 +164,10 @@ const industryTypes: Array<{ id: IndustryType; label: string; materialHint: stri
   { id: 'food', label: '食品/饮品', materialHint: '原料、口味、产地、工艺；重点展示食材、加工、包装、储存' },
   { id: 'beauty', label: '美妆/个护', materialHint: '成分、质地、肤感、适用人群；重点展示质地、使用步骤、包装' },
   { id: 'apparel', label: '服饰/鞋包', materialHint: '面料、版型、五金、走线；重点展示上身、细节、尺码、工艺' },
+  { id: 'tools', label: '五金工具', materialHint: '金属、塑料、橡胶、规格参数；重点展示材质、耐用性、使用场景' },
+  { id: 'daily_goods', label: '小百货/日用品', materialHint: '日常使用场景、收纳、便携、材质；重点突出便利和性价比' },
+  { id: 'maternal', label: '母婴用品', materialHint: '安全材质、适用年龄、使用场景；避免夸大安全或医疗相关表达' },
+  { id: 'car_products', label: '车品用品', materialHint: '车型适配、安装位置、材质、尺寸；不要让 AI 编造车型参数' },
   { id: 'general', label: '通用商品', materialHint: '按商品真实材质填写；系统会生成通用电商详情结构' },
 ]
 
@@ -296,6 +302,7 @@ function App() {
   const [selectedPageIndex, setSelectedPageIndex] = useState(0)
   const [pageTasks, setPageTasks] = useState<DetailPageTask[]>(() => buildInitialPageTasks('basic8'))
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('settings')
+  const [showPreflightModal, setShowPreflightModal] = useState(false)
   const [showConfirmModal, setShowConfirmModal] = useState(false)
   const [variantCount, setVariantCount] = useState(3)
   const [customPrompt, setCustomPrompt] = useState('')
@@ -342,6 +349,34 @@ function App() {
   const generateButtonText = assetType === 'detail'
     ? `生成${selectedDetailPackage.label} ${currentPrice}积分`
     : `生成成品图 ${currentPrice}积分`
+  const recommendationReport = useMemo(() => templateRecommendation({
+    outputType: assetType,
+    platformId,
+    industryId: industryType,
+    productInfo: {
+      productName,
+      sellingPoints,
+      productMaterial,
+      productSize,
+      audience,
+      price,
+      productCategory,
+      surfaceCraft,
+      installMethod,
+      deliveryMethod,
+      afterSalesPolicy,
+    },
+    uploadedAssets: {
+      productImage: Boolean(preview),
+      sceneImage: Boolean(scenePreview),
+      detailImages: false,
+      packagingImage: Boolean(deliveryMethod.trim()),
+    },
+    selectedQuality: imageQuality,
+    selectedDetailPackage: detailPackage,
+    variants: effectiveVariantCount,
+    estimatedCreditCost: currentPrice,
+  }), [assetType, platformId, industryType, productName, sellingPoints, productMaterial, productSize, audience, price, productCategory, surfaceCraft, installMethod, deliveryMethod, afterSalesPolicy, preview, scenePreview, imageQuality, detailPackage, effectiveVariantCount, currentPrice])
 
   useEffect(() => {
     const variants = buildPromptVariants(assetType, tone, productName, sellingPoints, audience, price, selectedPlatform, productMaterial, industryType)
@@ -530,6 +565,24 @@ function App() {
       setStatusMessage('现场P图需要同时上传商品图和现场照片')
       return
     }
+    setShowPreflightModal(true)
+  }
+
+  function applyRecommendedPlan() {
+    if (assetType === 'detail') {
+      setDetailPackage(recommendationReport.recommendedDetailPackage)
+      setImageQuality(recommendationReport.recommendedQuality)
+    }
+    setShowPreflightModal(false)
+    setShowConfirmModal(true)
+  }
+
+  function continueWithCurrentPlan() {
+    if (recommendationReport.blockedReasons.length) {
+      setStatusMessage(recommendationReport.blockedReasons[0])
+      return
+    }
+    setShowPreflightModal(false)
     setShowConfirmModal(true)
   }
 
@@ -557,6 +610,10 @@ function App() {
     }
     if (assetType === 'placement' && !scenePreview) {
       setStatusMessage('现场P图需要同时上传商品图和现场照片')
+      return
+    }
+    if (recommendationReport.blockedReasons.length) {
+      setStatusMessage(`智能预检未通过：${recommendationReport.blockedReasons[0]}`)
       return
     }
 
@@ -1079,6 +1136,8 @@ function App() {
           <p className="preset-note">预计扣 {currentPrice} 积分；确认后预扣，系统失败自动返还。</p>
         </section>
 
+        <PreflightSummaryCard report={recommendationReport} />
+
         <section className="panel-section">
           <div className="section-title">提示词模板</div>
           <button className="idea-button" onClick={generatePromptIdea} type="button">
@@ -1228,9 +1287,99 @@ function App() {
           onConfirm={confirmGenerate}
           pageCount={assetType === 'detail' ? selectedDetailPackage.pages.length : effectiveVariantCount}
           quality={selectedQuality.label}
+          recommendation={recommendationReport}
+        />
+      )}
+      {showPreflightModal && (
+        <PreflightModal
+          assetLabel={selectedAsset.label}
+          currentPlan={selectedDetailPackage.label}
+          onCancel={() => setShowPreflightModal(false)}
+          onContinueCurrent={continueWithCurrentPlan}
+          onUseRecommended={applyRecommendedPlan}
+          report={recommendationReport}
         />
       )}
     </main>
+  )
+}
+
+function PreflightSummaryCard({ report }: { report: RecommendationReport }) {
+  const scoreLevel = report.assetCompletenessScore >= 85 ? '高级版' : report.assetCompletenessScore >= 70 ? '标准版' : report.assetCompletenessScore >= 40 ? '基础版' : '先补资料'
+  return (
+    <section className="panel-section preflight-card">
+      <div className="section-title">
+        <ShieldCheck size={18} />
+        智能预检
+      </div>
+      <div className="preflight-score">
+        <strong>{report.assetCompletenessScore}分</strong>
+        <span>素材完整度 · 建议{scoreLevel}</span>
+      </div>
+      <div className="preflight-mini-list">
+        <span><b>推荐模板</b>{report.recommendedTemplateName}</span>
+        <span><b>推荐方案</b>{report.recommendedDetailPackage} · {report.estimatedCreditCost}积分</span>
+        <span><b>适配度</b>{report.suitabilityScore}分</span>
+      </div>
+      {report.blockedReasons.length > 0 && <p className="preflight-blocked">禁止生成：{report.blockedReasons[0]}</p>}
+      {!report.blockedReasons.length && report.riskWarnings.length > 0 && <p className="preset-note">提醒：{report.riskWarnings[0]}</p>}
+    </section>
+  )
+}
+
+function PreflightModal({
+  assetLabel,
+  currentPlan,
+  onCancel,
+  onContinueCurrent,
+  onUseRecommended,
+  report,
+}: {
+  assetLabel: string
+  currentPlan: string
+  onCancel: () => void
+  onContinueCurrent: () => void
+  onUseRecommended: () => void
+  report: RecommendationReport
+}) {
+  return (
+    <div className="modal-backdrop" role="presentation">
+      <section aria-modal="true" className="confirm-modal preflight-modal" role="dialog">
+        <p className="eyebrow">智能预检</p>
+        <h2>生成前先确认方案是否合适</h2>
+        <div className="preflight-report-grid">
+          <span><b>出图类型</b>{assetLabel}</span>
+          <span><b>平台</b>{report.platformName}</span>
+          <span><b>行业</b>{report.industryName}</span>
+          <span><b>当前方案</b>{currentPlan}</span>
+          <span><b>推荐模板</b>{report.recommendedTemplateName}</span>
+          <span><b>素材完整度</b>{report.assetCompletenessScore}分</span>
+          <span><b>预计扣费</b>{report.estimatedCreditCost}积分</span>
+          <span><b>适配评分</b>{report.suitabilityScore}分</span>
+        </div>
+        <PreflightList title="缺少字段" items={report.missingFields} empty="必填字段已满足" />
+        <PreflightList title="缺少素材" items={report.missingAssets} empty="必备素材已满足" />
+        <PreflightList title="风险提示" items={[...report.blockedReasons, ...report.riskWarnings].slice(0, 5)} empty="暂无高风险项" />
+        <div className="confirm-rules">
+          <p>{report.advice}</p>
+          <p>确认后才会进入扣费弹窗；系统错误或接口失败仍按原逻辑自动返还积分。</p>
+        </div>
+        <div className="modal-actions three-actions">
+          <button className="text-button" onClick={onCancel} type="button">返回修改资料</button>
+          <button className="auth-button" onClick={onUseRecommended} type="button">使用推荐方案生成</button>
+          <button className="text-button" disabled={report.blockedReasons.length > 0} onClick={onContinueCurrent} type="button">仍按当前方案生成</button>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function PreflightList({ empty, items, title }: { empty: string; items: string[]; title: string }) {
+  return (
+    <div className="preflight-list">
+      <strong>{title}</strong>
+      {items.length ? items.map((item) => <span key={item}>{item}</span>) : <em>{empty}</em>}
+    </div>
   )
 }
 
@@ -1244,6 +1393,7 @@ function ConfirmGenerateModal({
   onConfirm,
   pageCount,
   quality,
+  recommendation,
 }: {
   assetLabel: string
   balance: number
@@ -1254,6 +1404,7 @@ function ConfirmGenerateModal({
   onConfirm: () => void
   pageCount: number
   quality: string
+  recommendation: RecommendationReport
 }) {
   return (
     <div className="modal-backdrop" role="presentation">
@@ -1266,8 +1417,10 @@ function ConfirmGenerateModal({
           <span><b>预计生成</b>{pageCount} 页/张</span>
           <span><b>预计扣除</b>{currentPrice} 积分</span>
           <span><b>当前余额</b>{balance.toFixed(2)} 积分</span>
+          <span><b>推荐模板</b>{recommendation.recommendedTemplateName}</span>
         </div>
         <div className="confirm-rules">
+          {recommendation.riskWarnings.slice(0, 2).map((risk) => <p key={risk}>风险提示：{risk}</p>)}
           <p>确认后先预扣积分；系统错误、接口失败或未生成会自动返还。</p>
           <p>生成成功后，不因主观风格不满意退积分；主动重新生成会按新任务重新扣费。</p>
         </div>
