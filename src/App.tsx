@@ -833,7 +833,7 @@ function App() {
   }
 
   return (
-    <main className="app-shell notranslate" translate="no">
+    <main className={`app-shell notranslate ${activeView === 'home' ? 'home-shell' : 'work-shell'}`} translate="no">
       <header className="app-header">
         <button className="brand-row brand-button" onClick={() => setActiveView('home')} type="button">
           <div className="brand-mark">
